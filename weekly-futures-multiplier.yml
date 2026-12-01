@@ -1,1 +1,30 @@
+name: Weekly Futures Volume Multiplier
 
+on:
+  schedule:
+    # 08:00 IST Monday = 02:30 UTC Monday
+    - cron: '30 2 * * 1'
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Run weekly multiplier report
+        env:
+          DATABRICKS_PAT: ${{ secrets.DATABRICKS_PAT }}
+        run: bash scripts/weekly_futures_multiplier_report.sh
+
+      - name: Commit report
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add weekly_multiplier_reports/
+          git diff --staged --quiet || git commit -m "Weekly futures multiplier report $(date +%Y-%m-%d)"
+          git push
